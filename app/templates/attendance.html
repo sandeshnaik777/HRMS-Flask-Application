@@ -1,0 +1,529 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - HRMS System{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     PAGE HEADER
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">📋 Attendance Management</h1>
+        <p style="font-size: 16px; color: #7f8c8d; margin-bottom: 30px;">
+            Track and manage employee attendance with check-in and check-out functionality
+        </p>
+    </div>
+</section>
+
+<!-- =====================================================================
+     QUICK ACTIONS
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">⚡ Quick Actions</h2>
+        
+        <div class="grid grid-2">
+            <!-- Check-In Card -->
+            <div class="card">
+                <h3 class="chart-title">✅ Check-In</h3>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">Mark employee check-in time</p>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="checkin_employee">Select Employee</label>
+                    <select id="checkin_employee" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 5px;">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; cursor: pointer;" onclick="performCheckIn()">
+                    Mark Check-In
+                </button>
+                <div id="checkin_message" style="margin-top: 10px;"></div>
+            </div>
+            
+            <!-- Check-Out Card -->
+            <div class="card">
+                <h3 class="chart-title">❌ Check-Out</h3>
+                <p style="margin-bottom: 20px; color: #7f8c8d;">Mark employee check-out time</p>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="checkout_employee">Select Employee</label>
+                    <select id="checkout_employee" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 5px;">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-danger" style="width: 100%; cursor: pointer;" onclick="performCheckOut()">
+                    Mark Check-Out
+                </button>
+                <div id="checkout_message" style="margin-top: 10px;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     ATTENDANCE STATISTICS
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📊 Today's Attendance Statistics</h2>
+        
+        <div class="grid grid-3">
+            <!-- Total Present -->
+            <div class="stat-card">
+                <h3>Present Today</h3>
+                <div class="number" id="present_count">0</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Marked check-in</p>
+            </div>
+            
+            <!-- Absent -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                <h3>Absent Today</h3>
+                <div class="number" id="absent_count">0</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Not marked</p>
+            </div>
+            
+            <!-- Total Employees -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                <h3>Total Employees</h3>
+                <div class="number" id="total_count">0</div>
+                <p style="margin-top: 10px; opacity: 0.9;">In system</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     ATTENDANCE TABLE
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">📋 Today's Attendance Records</h2>
+        
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Check-In Time</th>
+                            <th>Check-Out Time</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance_tbody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px;">
+                                <div style="font-size: 32px; margin-bottom: 10px;">📭</div>
+                                Loading attendance records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     ATTENDANCE HISTORY
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📅 Attendance History</h2>
+        
+        <div class="card">
+            <div style="margin-bottom: 20px;">
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label for="history_employee">Filter by Employee</label>
+                        <select id="history_employee" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 5px;">
+                            <option value="">-- All Employees --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="history_date">Filter by Date</label>
+                        <input type="date" id="history_date" style="width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 5px;">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px; cursor: pointer;" onclick="filterAttendanceHistory()">
+                    Load History
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Date</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history_tbody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px;">
+                                <p style="color: #7f8c8d;">No history records found</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     INSIGHTS
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">💡 Insights</h2>
+        
+        <div class="grid grid-2">
+            <!-- Insight 1 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">⏰</div>
+                <h3>Average Work Hours</h3>
+                <p id="avg_hours" style="font-size: 24px; font-weight: bold; color: #3498db; margin: 10px 0;">
+                    0h 00m
+                </p>
+                <p style="color: #7f8c8d; font-size: 14px;">
+                    Average working hours per day
+                </p>
+            </div>
+            
+            <!-- Insight 2 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">✅</div>
+                <h3>Attendance Rate</h3>
+                <p id="attendance_rate" style="font-size: 24px; font-weight: bold; color: #2ecc71; margin: 10px 0;">
+                    0%
+                </p>
+                <p style="color: #7f8c8d; font-size: 14px;">
+                    Percentage of employees present today
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/**
+ * Load all employees for dropdowns
+ */
+function loadEmployeesForDropdowns() {
+    fetch('/api/employee/list')
+        .then(response => response.json())
+        .then(data => {
+            const employees = data.data || [];
+            
+            // Populate check-in dropdown
+            const checkinSelect = document.getElementById('checkin_employee');
+            const checkoutSelect = document.getElementById('checkout_employee');
+            const historySelect = document.getElementById('history_employee');
+            
+            employees.forEach(emp => {
+                const option1 = document.createElement('option');
+                option1.value = emp.id;
+                option1.textContent = emp.name + ' (' + emp.designation + ')';
+                checkinSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = emp.id;
+                option2.textContent = emp.name + ' (' + emp.designation + ')';
+                checkoutSelect.appendChild(option2);
+                
+                const option3 = document.createElement('option');
+                option3.value = emp.id;
+                option3.textContent = emp.name + ' (' + emp.designation + ')';
+                historySelect.appendChild(option3);
+            });
+        })
+        .catch(error => console.error('Error loading employees:', error));
+}
+
+/**
+ * Perform check-in action
+ */
+function performCheckIn() {
+    const employeeId = document.getElementById('checkin_employee').value;
+    
+    if (!employeeId) {
+        showAlert('Please select an employee', 'error');
+        return;
+    }
+    
+    const data = {
+        employee_id: parseInt(employeeId),
+        in_time: new Date().toLocaleTimeString()
+    };
+    
+    fetch('/api/attendance/checkin', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            document.getElementById('checkin_message').innerHTML = 
+                '<div style="color: #27ae60; padding: 10px; background: #d5f4e6; border-radius: 5px;">✅ ' + result.message + '</div>';
+            document.getElementById('checkin_employee').value = '';
+            loadTodayAttendance();
+            setTimeout(() => {
+                document.getElementById('checkin_message').innerHTML = '';
+            }, 3000);
+        } else {
+            document.getElementById('checkin_message').innerHTML = 
+                '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ ' + result.error + '</div>';
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+/**
+ * Perform check-out action
+ */
+function performCheckOut() {
+    const employeeId = document.getElementById('checkout_employee').value;
+    
+    if (!employeeId) {
+        showAlert('Please select an employee', 'error');
+        return;
+    }
+    
+    const data = {
+        employee_id: parseInt(employeeId),
+        out_time: new Date().toLocaleTimeString()
+    };
+    
+    fetch('/api/attendance/checkout', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            document.getElementById('checkout_message').innerHTML = 
+                '<div style="color: #27ae60; padding: 10px; background: #d5f4e6; border-radius: 5px;">✅ ' + result.message + '</div>';
+            document.getElementById('checkout_employee').value = '';
+            loadTodayAttendance();
+            setTimeout(() => {
+                document.getElementById('checkout_message').innerHTML = '';
+            }, 3000);
+        } else {
+            document.getElementById('checkout_message').innerHTML = 
+                '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ ' + result.error + '</div>';
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+/**
+ * Load today's attendance records
+ */
+function loadTodayAttendance() {
+    const today = new Date().toISOString().split('T')[0];
+    
+    Promise.all([
+        fetch('/api/employee/list').then(r => r.json()),
+        fetch(`/api/attendance/date/${today}`).then(r => r.json())
+    ])
+    .then(([employeesRes, attendanceRes]) => {
+        const employees = employeesRes.data || [];
+        const attendanceRecords = attendanceRes.data || [];
+        
+        // Update stats
+        const presentCount = attendanceRecords.filter(a => a.in_time).length;
+        const totalCount = employees.length;
+        const absentCount = totalCount - presentCount;
+        
+        document.getElementById('present_count').textContent = presentCount;
+        document.getElementById('absent_count').textContent = absentCount;
+        document.getElementById('total_count').textContent = totalCount;
+        
+        if (totalCount > 0) {
+            const rate = ((presentCount / totalCount) * 100).toFixed(1);
+            document.getElementById('attendance_rate').textContent = rate + '%';
+        }
+        
+        // Build table
+        let tbody = '';
+        let totalHours = 0;
+        
+        attendanceRecords.forEach((record, index) => {
+            const emp = employees.find(e => e.id === record.employee_id);
+            const empName = emp ? emp.name : 'Unknown';
+            const department = emp ? emp.department : 'N/A';
+            
+            const inTime = record.in_time || '-- :--';
+            const outTime = record.out_time || '-- :--';
+            
+            let status = '❌ Absent';
+            let duration = '--';
+            
+            if (record.in_time) {
+                status = record.out_time ? '✅ Present' : '🔄 Checked In';
+                
+                if (record.in_time && record.out_time) {
+                    const inDate = new Date(`2000-01-01 ${record.in_time}`);
+                    const outDate = new Date(`2000-01-01 ${record.out_time}`);
+                    const diff = outDate - inDate;
+                    const hours = Math.floor(diff / 3600000);
+                    const minutes = Math.floor((diff % 3600000) / 60000);
+                    duration = hours + 'h ' + minutes + 'm';
+                    totalHours += diff / 3600000;
+                }
+            }
+            
+            tbody += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${empName}</td>
+                    <td>${department}</td>
+                    <td>${inTime}</td>
+                    <td>${outTime}</td>
+                    <td>${status}</td>
+                    <td>${duration}</td>
+                </tr>
+            `;
+        });
+        
+        document.getElementById('attendance_tbody').innerHTML = tbody || 
+            '<tr><td colspan="7" style="text-align: center; padding: 30px;"><div style="font-size: 32px; margin-bottom: 10px;">📭</div>No attendance records for today</td></tr>';
+        
+        // Update average hours
+        if (presentCount > 0) {
+            const avgHours = Math.floor(totalHours / presentCount);
+            const avgMinutes = Math.floor(((totalHours / presentCount) - avgHours) * 60);
+            document.getElementById('avg_hours').textContent = avgHours + 'h ' + avgMinutes + 'm';
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+/**
+ * Filter attendance history
+ */
+function filterAttendanceHistory() {
+    const employeeId = document.getElementById('history_employee').value;
+    const date = document.getElementById('history_date').value;
+    
+    if (!date) {
+        showAlert('Please select a date', 'error');
+        return;
+    }
+    
+    fetch(`/api/attendance/date/${date}`)
+        .then(response => response.json())
+        .then(result => {
+            const records = result.data || [];
+            const filteredRecords = employeeId ? 
+                records.filter(r => r.employee_id === parseInt(employeeId)) : 
+                records;
+            
+            let tbody = '';
+            
+            filteredRecords.forEach((record, index) => {
+                const inTime = record.in_time || '-- :--';
+                const outTime = record.out_time || '-- :--';
+                let status = '❌ Absent';
+                let duration = '--';
+                
+                if (record.in_time) {
+                    status = record.out_time ? '✅ Present' : '🔄 Checked In';
+                    
+                    if (record.in_time && record.out_time) {
+                        const inDate = new Date(`2000-01-01 ${record.in_time}`);
+                        const outDate = new Date(`2000-01-01 ${record.out_time}`);
+                        const diff = outDate - inDate;
+                        const hours = Math.floor(diff / 3600000);
+                        const minutes = Math.floor((diff % 3600000) / 60000);
+                        duration = hours + 'h ' + minutes + 'm';
+                    }
+                }
+                
+                tbody += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${record.employee_name || 'Unknown'}</td>
+                        <td>${date}</td>
+                        <td>${inTime}</td>
+                        <td>${outTime}</td>
+                        <td>${status}</td>
+                        <td>${duration}</td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('history_tbody').innerHTML = tbody || 
+                '<tr><td colspan="7" style="text-align: center; padding: 30px;"><p style="color: #7f8c8d;">No records found for selected criteria</p></td></tr>';
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+/**
+ * Initialize page
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    loadEmployeesForDropdowns();
+    loadTodayAttendance();
+    
+    // Set today's date as default in history filter
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('history_date').value = today;
+});
+
+/**
+ * Show alert message
+ */
+function showAlert(message, type = 'success') {
+    const alertDiv = document.createElement('div');
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        font-weight: bold;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+    `;
+    
+    if (type === 'success') {
+        alertDiv.style.backgroundColor = '#d5f4e6';
+        alertDiv.style.color = '#27ae60';
+        alertDiv.textContent = '✅ ' + message;
+    } else {
+        alertDiv.style.backgroundColor = '#fadbd8';
+        alertDiv.style.color = '#e74c3c';
+        alertDiv.textContent = '❌ ' + message;
+    }
+    
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

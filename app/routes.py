@@ -89,6 +89,17 @@ def employee_detail(employee_id):
                          attendance_records=attendance_records)
 
 
+@main_bp.route('/attendance')
+def attendance():
+    """
+    Display attendance management page - Track check-in/check-out and generate reports.
+    
+    Returns:
+        Rendered attendance template
+    """
+    return render_template('attendance.html')
+
+
 @main_bp.route('/reports')
 def reports():
     """
