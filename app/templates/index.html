@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Home - HRMS System{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     HERO SECTION - Welcome Banner
+     ===================================================================== -->
+<div class="hero">
+    <div class="container">
+        <h1>🎯 Welcome to HRMS System</h1>
+        <p>Human Resource Management System - Manage employees and track attendance efficiently</p>
+        
+        <div class="cta-buttons">
+            <a href="/employees" class="btn btn-secondary">View Employees</a>
+            <a href="#add-employee" class="btn btn-primary">Add New Employee</a>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     STATISTICS CARDS
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📈 Quick Statistics</h2>
+        
+        <div class="grid grid-4">
+            <!-- Total Employees Card -->
+            <div class="stat-card">
+                <h3>Total Employees</h3>
+                <div class="number">{{ total_employees }}</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Registered in system</p>
+            </div>
+            
+            <!-- Total Departments Card -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                <h3>Departments</h3>
+                <div class="number">{{ total_departments }}</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Active departments</p>
+            </div>
+            
+            <!-- Today Attendance Card -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                <h3>Present Today</h3>
+                <div class="number">{{ today_attendance }}</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Marked attendance</p>
+            </div>
+            
+            <!-- Absent Today Card -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                <h3>Absent Today</h3>
+                <div class="number">{{ total_employees - today_attendance }}</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Not marked attendance</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     FEATURES OVERVIEW
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1; padding: 40px 0;">
+    <div class="container">
+        <h2 class="section-title">✨ System Features</h2>
+        
+        <div class="grid grid-3">
+            <!-- Feature 1: Employee Management -->
+            <div class="card">
+                <div style="font-size: 48px; margin-bottom: 15px;">👥</div>
+                <h3 style="font-size: 20px; margin-bottom: 10px;">Employee Management</h3>
+                <p>Add, update, and manage employee records with complete information including name, email, designation, department, and salary details.</p>
+                <ul style="margin-top: 15px; list-style: none;">
+                    <li>✓ Add new employees</li>
+                    <li>✓ View employee details</li>
+                    <li>✓ Update employee information</li>
+                    <li>✓ Delete employee records</li>
+                </ul>
+            </div>
+            
+            <!-- Feature 2: Attendance Tracking -->
+            <div class="card">
+                <div style="font-size: 48px; margin-bottom: 15px;">⏰</div>
+                <h3 style="font-size: 20px; margin-bottom: 10px;">Attendance Tracking</h3>
+                <p>Track employee attendance with check-in and check-out times. Monitor daily presence and generate attendance reports.</p>
+                <ul style="margin-top: 15px; list-style: none;">
+                    <li>✓ Mark check-in time</li>
+                    <li>✓ Mark check-out time</li>
+                    <li>✓ View attendance history</li>
+                    <li>✓ Generate reports</li>
+                </ul>
+            </div>
+            
+            <!-- Feature 3: Reports & Analytics -->
+            <div class="card">
+                <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                <h3 style="font-size: 20px; margin-bottom: 10px;">Reports & Analytics</h3>
+                <p>Get comprehensive reports on employee distribution across departments and attendance statistics with beautiful charts.</p>
+                <ul style="margin-top: 15px; list-style: none;">
+                    <li>✓ Department wise reports</li>
+                    <li>✓ Attendance statistics</li>
+                    <li>✓ Visual charts & graphs</li>
+                    <li>✓ Data analytics</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     QUICK ADD EMPLOYEE FORM
+     ===================================================================== -->
+<section class="section" id="add-employee">
+    <div class="container">
+        <h2 class="section-title">➕ Add New Employee</h2>
+        
+        <div style="max-width: 600px; margin: 0 auto;">
+            <div class="card">
+                <form id="employeeForm" method="POST">
+                    <!-- Name Field -->
+                    <div class="form-group">
+                        <label for="name">👤 Full Name *</label>
+                        <input type="text" id="name" name="name" required 
+                               placeholder="Enter employee full name" maxlength="100">
+                    </div>
+                    
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="email">📧 Email Address *</label>
+                        <input type="email" id="email" name="email" required 
+                               placeholder="Enter email address" maxlength="120">
+                    </div>
+                    
+                    <!-- Form Row -->
+                    <div class="form-row">
+                        <!-- Phone Field -->
+                        <div class="form-group">
+                            <label for="phone">📱 Phone Number *</label>
+                            <input type="text" id="phone" name="phone" required 
+                                   placeholder="Enter phone number" maxlength="15">
+                        </div>
+                        
+                        <!-- Date of Joining -->
+                        <div class="form-group">
+                            <label for="date_of_joining">📅 Date of Joining *</label>
+                            <input type="date" id="date_of_joining" name="date_of_joining" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Address Field -->
+                    <div class="form-group">
+                        <label for="address">🏠 Address *</label>
+                        <textarea id="address" name="address" required 
+                                  placeholder="Enter residential address"></textarea>
+                    </div>
+                    
+                    <!-- Form Row -->
+                    <div class="form-row">
+                        <!-- Designation Field -->
+                        <div class="form-group">
+                            <label for="designation">💼 Designation *</label>
+                            <input type="text" id="designation" name="designation" required 
+                                   placeholder="e.g., Software Engineer" maxlength="100">
+                        </div>
+                        
+                        <!-- Department Field -->
+                        <div class="form-group">
+                            <label for="department">🏢 Department *</label>
+                            <select id="department" name="department" required>
+                                <option value="">-- Select Department --</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Sales">Sales</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Operations">Operations</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Salary Field -->
+                    <div class="form-group">
+                        <label for="salary">💰 Monthly Salary *</label>
+                        <input type="number" id="salary" name="salary" required 
+                               placeholder="Enter monthly salary" min="0" step="0.01">
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        ✅ Add Employee
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     QUICK LINKS SECTION
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">🔗 Quick Links</h2>
+        
+        <div class="grid grid-3">
+            <!-- Link to Employees -->
+            <a href="/employees" class="card" style="text-align: center; text-decoration: none; display: block;">
+                <div style="font-size: 48px; margin-bottom: 15px;">👥</div>
+                <h3 style="color: #2c3e50;">View All Employees</h3>
+                <p>Click here to see list of all registered employees in the system.</p>
+                <div class="btn btn-primary" style="display: inline-block; margin-top: 10px;">
+                    Go to Employees
+                </div>
+            </a>
+            
+            <!-- Link to Reports -->
+            <a href="/reports" class="card" style="text-align: center; text-decoration: none; display: block;">
+                <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                <h3 style="color: #2c3e50;">View Reports</h3>
+                <p>Click here to view department-wise employee distribution and attendance reports.</p>
+                <div class="btn btn-primary" style="display: inline-block; margin-top: 10px;">
+                    Go to Reports
+                </div>
+            </a>
+            
+            <!-- System Info -->
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 15px;">ℹ️</div>
+                <h3 style="color: #2c3e50;">System Info</h3>
+                <p>HRMS v1.0 - A complete Human Resource Management System for managing employees and attendance tracking.</p>
+                <div style="margin-top: 20px; font-size: 12px; color: #7f8c8d;">
+                    <p>Developed with ❤️ by Sandesh Naik</p>
+                    <p>Email: sandeshnaik525@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

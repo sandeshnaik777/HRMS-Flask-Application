@@ -1,0 +1,87 @@
+# Flask App - Git Ignore File
+# This file specifies which files and folders should NOT be tracked by git
+
+# Python Virtual Environment
+hrms_env/
+venv/
+ENV/
+env/
+.venv
+
+# Python Cache Files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Flask Instance Folder (contains database)
+instance/
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS Files
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Python Distribution / Build Files
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environment Files
+.env
+.env.local
+.env*.local
+
+# Logs
+*.log
+logs/
+
+# Test Files
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Node Modules (if using npm)
+node_modules/
+
+# Archive Files
+*.zip
+*.tar.gz
+*.rar
+
+# IDE Specific
+*.code-workspace
+.project
+*.sublime-project
+*.sublime-workspace

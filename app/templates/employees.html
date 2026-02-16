@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Employees - HRMS System{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     PAGE HEADER
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px;">
+            <h1 class="section-title">👥 All Employees</h1>
+            <a href="/" class="btn btn-primary">➕ Add New Employee</a>
+        </div>
+        
+        <!-- Employee Count -->
+        <div class="alert alert-success">
+            📊 Total Employees: <strong>{{ employees|length }}</strong>
+        </div>
+        
+        <!-- No Employees Message -->
+        {% if not employees %}
+        <div class="card" style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+            <h2>No Employees Found</h2>
+            <p style="margin-top: 10px; color: #7f8c8d;">Start by adding new employees to the system.</p>
+            <a href="/" class="btn btn-primary" style="margin-top: 20px;">Add First Employee</a>
+        </div>
+        {% else %}
+        
+        <!-- Employees Grid -->
+        <div class="grid grid-3">
+            {% for employee in employees %}
+            <!-- Employee Card -->
+            <div class="employee-card">
+                <!-- Header with Avatar -->
+                <div class="employee-card-header">
+                    <div class="employee-avatar">{{ employee.name|first }}</div>
+                    <div>
+                        <div class="employee-card-title">{{ employee.name }}</div>
+                        <div class="employee-card-subtitle">{{ employee.designation }}</div>
+                    </div>
+                </div>
+                
+                <!-- Employee Info -->
+                <div class="employee-info">
+                    <strong>🏢 Department:</strong> {{ employee.department }}
+                </div>
+                <div class="employee-info">
+                    <strong>📧 Email:</strong> {{ employee.email }}
+                </div>
+                <div class="employee-info">
+                    <strong>📱 Phone:</strong> {{ employee.phone }}
+                </div>
+                <div class="employee-info">
+                    <strong>💼 Status:</strong>
+                    {% if employee.status == 'active' %}
+                        <span class="badge badge-success">Active</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                    {% endif %}
+                </div>
+                <div class="employee-info">
+                    <strong>📅 Joined:</strong> {{ employee.date_of_joining.strftime('%d %b %Y') }}
+                </div>
+                <div class="employee-info">
+                    <strong>💰 Salary:</strong> ₹{{ "%.2f"|format(employee.salary) }}
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="employee-actions">
+                    <a href="/employee/{{ employee.id }}" class="btn btn-primary btn-small">👁️ View</a>
+                    <button onclick="deleteEmployee({{ employee.id }})" class="btn btn-danger btn-small">🗑️ Delete</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% endif %}
+    </div>
+</section>
+
+<!-- =====================================================================
+     TABLE VIEW (Alternative View)
+     ===================================================================== -->
+{% if employees %}
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">📋 Employee Table View</h2>
+        
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Designation</th>
+                        <th>Department</th>
+                        <th>Phone</th>
+                        <th>Date Joined</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td><strong>{{ loop.index }}</strong></td>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.email }}</td>
+                        <td>{{ employee.designation }}</td>
+                        <td>{{ employee.department }}</td>
+                        <td>{{ employee.phone }}</td>
+                        <td>{{ employee.date_of_joining.strftime('%d %b %Y') }}</td>
+                        <td>
+                            {% if employee.status == 'active' %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/employee/{{ employee.id }}" class="btn btn-primary btn-small">View</a>
+                            <button onclick="deleteEmployee({{ employee.id }})" class="btn btn-danger btn-small">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

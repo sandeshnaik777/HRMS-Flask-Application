@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HRMS - Human Resource Management System">
+    <title>{% block title %}HRMS - Human Resource Management System{% endblock %}</title>
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Chart.js for charts and graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- =====================================================================
+         NAVIGATION BAR
+         ===================================================================== -->
+    <nav>
+        <ul>
+            <li class="logo">
+                <a href="/">📊 HRMS</a>
+            </li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/employees">Employees</a></li>
+            <li><a href="/reports">Reports</a></li>
+        </ul>
+    </nav>
+
+    <!-- =====================================================================
+         MAIN CONTENT
+         ===================================================================== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- =====================================================================
+         FOOTER
+         ===================================================================== -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 HRMS System - Human Resource Management</p>
+            <p>Developed by Sandesh Naik | Email: sandeshnaik525@gmail.com</p>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/employees">Employees</a>
+                <a href="/reports">Reports</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+"""
+HRMS Flask Application - Requirements File
+
+This file list all Python packages required to run the HRMS application.
+Install all packages using: pip install -r requirements.txt
+
+Package Versions:
+    - Flask: 2.3.x - Web framework
+    - Flask-SQLAlchemy: 3.0.x - ORM for database
+    - SQLAlchemy: 2.0.x - Database toolkit
+"""
+
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+SQLAlchemy==2.0.21
+Werkzeug==2.3.7

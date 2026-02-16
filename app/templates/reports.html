@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - HRMS System{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     PAGE HEADER
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">📊 Reports & Analytics</h1>
+        <p style="font-size: 16px; color: #7f8c8d; margin-bottom: 30px;">
+            Comprehensive reports on employee distribution and attendance statistics
+        </p>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SUMMARY CARDS
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">📈 Overview Statistics</h2>
+        
+        <div class="grid grid-4">
+            <!-- Total Employees -->
+            <div class="stat-card">
+                <h3>Total Employees</h3>
+                <div class="number">
+                    {% set total = counts|sum %}
+                    {{ total }}
+                </div>
+                <p style="margin-top: 10px; opacity: 0.9;">Active employees</p>
+            </div>
+            
+            <!-- Total Departments -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                <h3>Total Departments</h3>
+                <div class="number">{{ departments|length }}</div>
+                <p style="margin-top: 10px; opacity: 0.9;">Departments in system</p>
+            </div>
+            
+            <!-- Average per Department -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                <h3>Avg per Department</h3>
+                <div class="number">
+                    {% if departments|length > 0 %}
+                        {{ (counts|sum / departments|length)|int }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <p style="margin-top: 10px; opacity: 0.9;">Employees per dept</p>
+            </div>
+            
+            <!-- Largest Department -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                <h3>Largest Dept</h3>
+                <div class="number">
+                    {% if counts|length > 0 %}
+                        {{ counts|max }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <p style="margin-top: 10px; opacity: 0.9;">Max employees</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     DEPARTMENT DISTRIBUTION SECTION
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">🏢 Department-wise Employee Distribution</h2>
+        
+        {% if departments|length > 0 %}
+        
+        <!-- Charts Row -->
+        <div class="grid grid-2">
+            <!-- Bar Chart -->
+            <div class="card">
+                <h3 class="chart-title">📊 Bar Chart View</h3>
+                <div class="chart-container">
+                    <canvas id="departmentChart" 
+                            data-departments='{{ departments|tojson }}'
+                            data-counts='{{ counts|tojson }}'>
+                    </canvas>
+                </div>
+            </div>
+            
+            <!-- Pie Chart -->
+            <div class="card">
+                <h3 class="chart-title">🥧 Pie Chart View</h3>
+                <div class="chart-container">
+                    <canvas id="departmentPieChart"
+                            data-departments='{{ departments|tojson }}'
+                            data-counts='{{ counts|tojson }}'>
+                    </canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Department Details Table -->
+        <div class="card">
+            <h3 class="chart-title">📋 Department Details Table</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Department Name</th>
+                            <th>Number of Employees</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept, count in zip(departments, counts) %}
+                        <tr>
+                            <td><strong>{{ loop.index }}</strong></td>
+                            <td>{{ dept }}</td>
+                            <td>
+                                <strong>{{ count }}</strong>
+                            </td>
+                            <td>
+                                {% set percentage = (count / total * 100)|round(1) %}
+                                {{ percentage }}%
+                                <div style="background: #ecf0f1; height: 20px; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                    <div style="background: #3498db; height: 100%; width: {{ percentage }}%; transition: width 0.3s ease;">
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if count > 0 %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">No Staff</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% else %}
+        
+        <!-- No Data Message -->
+        <div class="card" style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+            <h2>No Employees Found</h2>
+            <p style="margin-top: 10px; color: #7f8c8d;">
+                Add employees to the system to view department-wise distribution reports.
+            </p>
+            <a href="/" class="btn btn-primary" style="margin-top: 20px;">Add Employees</a>
+        </div>
+        
+        {% endif %}
+    </div>
+</section>
+
+<!-- =====================================================================
+     INSIGHTS AND RECOMMENDATIONS
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">💡 Insights & Recommendations</h2>
+        
+        <div class="grid grid-2">
+            <!-- Insight 1 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">📊</div>
+                <h3>Employee Distribution</h3>
+                <p>
+                    The system currently track employees across 
+                    <strong>{{ departments|length }}</strong> departments with a total of 
+                    <strong>{{ total }}</strong> employees.
+                </p>
+                {% if departments|length > 0 %}
+                    <p style="margin-top: 10px; color: #7f8c8d; font-size: 14px;">
+                        The largest department is <strong>{{ departments[counts.index(max(counts))] }}</strong> with 
+                        <strong>{{ max(counts) }}</strong> employees.
+                    </p>
+                {% endif %}
+            </div>
+            
+            <!-- Insight 2 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">⚡</div>
+                <h3>Performance Metrics</h3>
+                <p>
+                    Monitor department performance and employee distribution to ensure 
+                    balanced resource allocation across the organization.
+                </p>
+                <p style="margin-top: 10px; color: #7f8c8d; font-size: 14px;">
+                    Average employees per department: 
+                    <strong>
+                        {% if departments|length > 0 %}
+                            {{ (total / departments|length)|round(1) }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </strong>
+                </p>
+            </div>
+            
+            <!-- Insight 3 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">🎯</div>
+                <h3>Recommendations</h3>
+                <ul style="margin-top: 15px; list-style: none;">
+                    <li>✓ Review department workload regularly</li>
+                    <li>✓ Balance employee distribution</li>
+                    <li>✓ Monitor attendance trends</li>
+                    <li>✓ Plan resource allocation</li>
+                </ul>
+            </div>
+            
+            <!-- Insight 4 -->
+            <div class="card">
+                <div style="font-size: 32px; margin-bottom: 15px;">📅</div>
+                <h3>Next Steps</h3>
+                <ul style="margin-top: 15px; list-style: none;">
+                    <li>✓ Add more employees to system</li>
+                    <li>✓ Mark daily attendance</li>
+                    <li>✓ Generate periodic reports</li>
+                    <li>✓ Track performance metrics</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     REPORT GENERATION OPTIONS
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">🔧 Report Options</h2>
+        
+        <div class="grid grid-3">
+            <!-- Option 1: Employee List -->
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 15px;">👥</div>
+                <h3>Employee List</h3>
+                <p>View detailed list of all employees with their information.</p>
+                <a href="/employees" class="btn btn-primary" style="margin-top: 15px; display: inline-block;">
+                    View Employees
+                </a>
+            </div>
+            
+            <!-- Option 2: Attendance Report -->
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 15px;">⏰</div>
+                <h3>Attendance Report</h3>
+                <p>Check attendance records and track employee presence.</p>
+                <a href="/employees" class="btn btn-primary" style="margin-top: 15px; display: inline-block;">
+                    View Attendance
+                </a>
+            </div>
+            
+            <!-- Option 3: Add New Employee -->
+            <div class="card" style="text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 15px;">➕</div>
+                <h3>Add Employee</h3>
+                <p>Register new employee in the system.</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 15px; display: inline-block;">
+                    Add New Employee
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     ABOUT REPORTS
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">ℹ️ About Reports</h2>
+        
+        <div class="card">
+            <p style="margin-bottom: 15px;">
+                <strong>📊 Department-wise Employee Distribution:</strong> 
+                This report shows how many employees are working in each department. 
+                It helps in understanding resource distribution and workload across departments.
+            </p>
+            
+            <p style="margin-bottom: 15px;">
+                <strong>⏰ Attendance Tracking:</strong> 
+                Track daily attendance with check-in and check-out times. 
+                View individual employee attendance history and marks.
+            </p>
+            
+            <p style="margin-bottom: 15px;">
+                <strong>💼 Employee Management:</strong> 
+                Manage all employee records including personal information, 
+                designation, department, salary, and joining date.
+            </p>
+            
+            <p>
+                <strong>📈 Analytics & Insights:</strong> 
+                Get comprehensive insights about your workforce including 
+                distribution analysis and performance metrics.
+            </p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

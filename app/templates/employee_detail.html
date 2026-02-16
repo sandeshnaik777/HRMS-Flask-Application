@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.name }} - HRMS System{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     EMPLOYEE DETAIL HEADER
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <div style="margin-bottom: 30px;">
+            <a href="/employees" style="color: #3498db; font-weight: 600;">← Back to Employees</a>
+        </div>
+        
+        <!-- Employee Profile Card -->
+        <div class="grid grid-1">
+            <div class="card">
+                <div style="display: flex; align-items: flex-start; margin-bottom: 30px;">
+                    <div class="employee-avatar" style="width: 80px; height: 80px; font-size: 32px; margin-right: 30px;">
+                        {{ employee.name|first }}
+                    </div>
+                    <div style="flex: 1;">
+                        <h1 style="font-size: 32px; color: #2c3e50; margin-bottom: 5px;">{{ employee.name }}</h1>
+                        <p style="font-size: 18px; color: #7f8c8d; margin-bottom: 15px;">{{ employee.designation }}</p>
+                        <div>
+                            {% if employee.status == 'active' %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inactive</span>
+                            {% endif %}
+                            <span class="badge badge-primary">{{ employee.department }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Employee Information Grid -->
+                <div style="border-top: 1px solid #ecf0f1; padding-top: 30px;">
+                    <h2 style="font-size: 20px; margin-bottom: 20px; color: #2c3e50;">📋 Employee Information</h2>
+                    
+                    <div class="grid grid-2">
+                        <!-- Email -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">📧 Email Address</strong>
+                            <a href="mailto:{{ employee.email }}">{{ employee.email }}</a>
+                        </div>
+                        
+                        <!-- Phone -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">📱 Phone Number</strong>
+                            <a href="tel:{{ employee.phone }}">{{ employee.phone }}</a>
+                        </div>
+                        
+                        <!-- Department -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">🏢 Department</strong>
+                            {{ employee.department }}
+                        </div>
+                        
+                        <!-- Designation -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">💼 Designation</strong>
+                            {{ employee.designation }}
+                        </div>
+                        
+                        <!-- Salary -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">💰 Monthly Salary</strong>
+                            ₹{{ "%.2f"|format(employee.salary) }}
+                        </div>
+                        
+                        <!-- Date of Joining -->
+                        <div class="employee-info" style="padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="display: block; margin-bottom: 8px;">📅 Date of Joining</strong>
+                            {{ employee.date_of_joining.strftime('%d %B %Y') }}
+                        </div>
+                    </div>
+                    
+                    <!-- Address -->
+                    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                        <strong style="display: block; margin-bottom: 8px;">🏠 Address</strong>
+                        <p>{{ employee.address }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     ATTENDANCE SECTION
+     ===================================================================== -->
+<section class="section" style="background-color: #ecf0f1;">
+    <div class="container">
+        <h2 class="section-title">⏰ Attendance Records (Last 30 Days)</h2>
+        
+        <!-- No Attendance Records -->
+        {% if not attendance_records %}
+        <div class="card" style="text-align: center; padding: 40px 20px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+            <h3>No Attendance Records Found</h3>
+            <p style="margin-top: 10px; color: #7f8c8d;">No attendance records for this employee in the last 30 days.</p>
+        </div>
+        {% else %}
+        
+        <!-- Attendance Stats -->
+        <div class="grid grid-4" style="margin-bottom: 30px;">
+            <!-- Total Records -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                <h3>Total Records</h3>
+                <div class="number">{{ attendance_records|length }}</div>
+            </div>
+            
+            <!-- Present Days -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                <h3>Present Days</h3>
+                <div class="number">
+                    {% set present_count = attendance_records|selectattr('status', 'equalto', 'present')|list|length %}
+                    {{ present_count }}
+                </div>
+            </div>
+            
+            <!-- Absent Days -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                <h3>Absent Days</h3>
+                <div class="number">
+                    {% set absent_count = attendance_records|selectattr('status', 'equalto', 'absent')|list|length %}
+                    {{ absent_count }}
+                </div>
+            </div>
+            
+            <!-- Half Days -->
+            <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                <h3>Half Days</h3>
+                <div class="number">
+                    {% set half_day_count = attendance_records|selectattr('status', 'equalto', 'half-day')|list|length %}
+                    {{ half_day_count }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Records Table -->
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Check-In Time</th>
+                            <th>Check-Out Time</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance_records %}
+                        <tr>
+                            <td><strong>{{ record.attendance_date.strftime('%d %b %Y') }}</strong></td>
+                            <td>
+                                {% if record.status == 'present' %}
+                                    <span class="attendance-status status-present">✓ Present</span>
+                                {% elif record.status == 'absent' %}
+                                    <span class="attendance-status status-absent">✗ Absent</span>
+                                {% elif record.status == 'half-day' %}
+                                    <span class="attendance-status status-half-day">↔ Half Day</span>
+                                {% elif record.status == 'leave' %}
+                                    <span class="attendance-status status-leave">🚫 Leave</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if record.in_time %}
+                                    <span style="color: #27ae60; font-weight: 600;">{{ record.in_time }}</span>
+                                {% else %}
+                                    <span style="color: #95a5a6;">--:--</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if record.out_time %}
+                                    <span style="color: #e74c3c; font-weight: 600;">{{ record.out_time }}</span>
+                                {% else %}
+                                    <span style="color: #95a5a6;">--:--</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if record.in_time and record.out_time %}
+                                    {% set in_hour = record.in_time.hour %}
+                                    {% set in_min = record.in_time.minute %}
+                                    {% set out_hour = record.out_time.hour %}
+                                    {% set out_min = record.out_time.minute %}
+                                    {% set duration_min = (out_hour * 60 + out_min) - (in_hour * 60 + in_min) %}
+                                    {% set duration_hour = duration_min // 60 %}
+                                    {% set duration_min = duration_min % 60 %}
+                                    {{ duration_hour }}h {{ duration_min }}m
+                                {% else %}
+                                    <span style="color: #95a5a6;">--</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% endif %}
+    </div>
+</section>
+
+<!-- =====================================================================
+     ACTION BUTTONS
+     ===================================================================== -->
+<section class="section">
+    <div class="container">
+        <div style="text-align: center;">
+            <a href="/employees" class="btn btn-primary" style="margin-right: 10px;">← Back to Employees</a>
+            <button onclick="deleteEmployee({{ employee.id }})" class="btn btn-danger">🗑️ Delete Employee</button>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
