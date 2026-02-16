@@ -41,8 +41,15 @@ def create_app():
     db.init_app(app)
     
     # Create database tables within application context
+    # This must happen after models are imported
     with app.app_context():
-        db.create_all()
+        try:
+            # Import models to register them
+            from app import models
+            # Create all tables
+            db.create_all()
+        except Exception as e:
+            print(f"Warning: Could not create tables on init: {e}")
     
     # Register blueprints (main routes and APIs)
     from app.routes import main_bp, api_bp
