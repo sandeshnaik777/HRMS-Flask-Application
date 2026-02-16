@@ -7,10 +7,10 @@ Install all packages using: pip install -r requirements.txt
 Package Versions:
     - Flask: 2.3.x - Web framework
     - Flask-SQLAlchemy: 3.0.x - ORM for database
-    - SQLAlchemy: 2.0.x - Database toolkit
+    - SQLAlchemy: 1.4.x - Database toolkit (compatible version)
 """
 
 Flask==2.3.3
 Flask-SQLAlchemy==3.0.5
-SQLAlchemy==2.0.21
+SQLAlchemy==1.4.48
 Werkzeug==2.3.7
