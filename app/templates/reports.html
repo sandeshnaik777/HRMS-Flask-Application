@@ -118,7 +118,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for dept, count in zip(departments, counts) %}
+                        {% for dept, count in department_pairs %}
                         <tr>
                             <td><strong>{{ loop.index }}</strong></td>
                             <td>{{ dept }}</td>

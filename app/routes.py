@@ -107,10 +107,14 @@ def reports():
     departments_list = [dept[0] for dept in department_data]
     employee_counts = [dept[1] for dept in department_data]
     
+    # Create paired list for template (fixes Jinja2 zip issue)
+    department_pairs = list(zip(departments_list, employee_counts))
+    
     # Return reports template
     return render_template('reports.html',
                          departments=departments_list,
                          counts=employee_counts,
+                         department_pairs=department_pairs,
                          total=sum(employee_counts))
 
 
