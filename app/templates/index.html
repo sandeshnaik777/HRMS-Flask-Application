@@ -135,9 +135,13 @@
                     <div class="form-row">
                         <!-- Phone Field -->
                         <div class="form-group">
-                            <label for="phone">📱 Phone Number *</label>
-                            <input type="text" id="phone" name="phone" required 
-                                   placeholder="Enter phone number" maxlength="15">
+                            <label for="phone">📱 Phone Number * (Digits Only)</label>
+                            <input type="tel" id="phone" name="phone" required 
+                                   placeholder="Enter phone number (7-15 digits)" 
+                                   pattern="[0-9]{7,15}"
+                                   title="Phone number must be 7-15 digits only"
+                                   maxlength="15"
+                                   inputmode="numeric">
                         </div>
                         
                         <!-- Date of Joining -->

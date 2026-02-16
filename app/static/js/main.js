@@ -257,6 +257,7 @@ async function markCheckOut(employeeId, date) {
  * Handle employee form submission.
  * 
  * Get form data and send to API to create new employee.
+ * Validate phone number before submission.
  * 
  * @param {Event} event - Form submission event
  */
@@ -266,17 +267,52 @@ function handleEmployeeForm(event) {
     // Get form element
     const form = event.target;
 
+    // Get phone value and validate
+    const phoneValue = form.querySelector('[name="phone"]').value.trim();
+    
+    // Validate phone number: must be digits only
+    if (!phoneValue.isDigits || !/^\d+$/.test(phoneValue)) {
+        showAlert('❌ Phone number must contain only digits (0-9). No letters or special characters allowed', 'error');
+        return;
+    }
+    
+    // Validate phone length
+    if (phoneValue.length < 7 || phoneValue.length > 15) {
+        showAlert('❌ Phone number must be between 7 and 15 digits', 'error');
+        return;
+    }
+
     // Get form data
     const formData = {
-        name: form.querySelector('[name="name"]').value,
-        email: form.querySelector('[name="email"]').value,
-        phone: form.querySelector('[name="phone"]').value,
-        address: form.querySelector('[name="address"]').value,
-        designation: form.querySelector('[name="designation"]').value,
-        department: form.querySelector('[name="department"]').value,
-        salary: form.querySelector('[name="salary"]').value,
+        name: form.querySelector('[name="name"]').value.trim(),
+        email: form.querySelector('[name="email"]').value.trim(),
+        phone: phoneValue,
+        address: form.querySelector('[name="address"]').value.trim(),
+        designation: form.querySelector('[name="designation"]').value.trim(),
+        department: form.querySelector('[name="department"]').value.trim(),
+        salary: form.querySelector('[name="salary"]').value.trim(),
         date_of_joining: form.querySelector('[name="date_of_joining"]').value
     };
+
+    // Validate name is not empty
+    if (!formData.name) {
+        showAlert('❌ Employee name is required', 'error');
+        return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+        showAlert('❌ Please enter a valid email address', 'error');
+        return;
+    }
+
+    // Validate salary is positive
+    const salary = parseFloat(formData.salary);
+    if (isNaN(salary) || salary <= 0) {
+        showAlert('❌ Salary must be a positive number', 'error');
+        return;
+    }
 
     // Create employee
     createEmployee(formData);

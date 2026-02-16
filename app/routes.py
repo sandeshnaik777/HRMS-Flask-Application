@@ -149,6 +149,52 @@ def create_employee():
             if field not in data:
                 return jsonify({'error': f'Missing required field: {field}'}), 400
         
+        # Validate and sanitize inputs
+        # Check name is not empty and not too long
+        if not str(data['name']).strip():
+            return jsonify({'error': 'Name cannot be empty'}), 400
+        if len(str(data['name'])) > 100:
+            return jsonify({'error': 'Name cannot exceed 100 characters'}), 400
+        
+        # Check email format
+        if '@' not in str(data['email']) or '.' not in str(data['email']):
+            return jsonify({'error': 'Invalid email format'}), 400
+        if len(str(data['email'])) > 120:
+            return jsonify({'error': 'Email cannot exceed 120 characters'}), 400
+        
+        # Validate phone number - ONLY allow digits (0-9), must be 7-15 digits
+        phone_str = str(data['phone']).strip()
+        if not phone_str.isdigit():
+            return jsonify({'error': 'Phone number must contain only digits (0-9). No letters or special characters allowed'}), 400
+        if len(phone_str) < 7 or len(phone_str) > 15:
+            return jsonify({'error': 'Phone number must be between 7 and 15 digits'}), 400
+        
+        # Check address is not empty
+        if not str(data['address']).strip():
+            return jsonify({'error': 'Address cannot be empty'}), 400
+        if len(str(data['address'])) > 255:
+            return jsonify({'error': 'Address cannot exceed 255 characters'}), 400
+        
+        # Check designation is not empty
+        if not str(data['designation']).strip():
+            return jsonify({'error': 'Designation cannot be empty'}), 400
+        if len(str(data['designation'])) > 100:
+            return jsonify({'error': 'Designation cannot exceed 100 characters'}), 400
+        
+        # Check department is not empty
+        if not str(data['department']).strip():
+            return jsonify({'error': 'Department cannot be empty'}), 400
+        if len(str(data['department'])) > 100:
+            return jsonify({'error': 'Department cannot exceed 100 characters'}), 400
+        
+        # Validate salary is positive number
+        try:
+            salary_value = float(data['salary'])
+            if salary_value <= 0:
+                return jsonify({'error': 'Salary must be greater than 0'}), 400
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Salary must be a valid number'}), 400
+        
         # Check if email already exist
         existing_employee = Employee.query.filter_by(email=data['email']).first()
         if existing_employee:
