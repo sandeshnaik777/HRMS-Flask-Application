@@ -110,12 +110,26 @@ def reports():
     # Create paired list for template (fixes Jinja2 zip issue)
     department_pairs = list(zip(departments_list, employee_counts))
     
+    # Calculate total with safety check
+    total = sum(employee_counts) if employee_counts else 0
+    
+    # Calculate max count (fixes Jinja2 max issue)
+    max_count = max(employee_counts) if employee_counts else 0
+    
+    # Find the largest department
+    largest_dept = ''
+    if employee_counts and max_count > 0:
+        max_index = employee_counts.index(max_count)
+        largest_dept = departments_list[max_index]
+    
     # Return reports template
     return render_template('reports.html',
                          departments=departments_list,
                          counts=employee_counts,
                          department_pairs=department_pairs,
-                         total=sum(employee_counts))
+                         total=total,
+                         max_count=max_count,
+                         largest_dept=largest_dept)
 
 
 # ============================================================================

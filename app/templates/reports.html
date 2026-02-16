@@ -57,11 +57,7 @@
             <div class="stat-card" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
                 <h3>Largest Dept</h3>
                 <div class="number">
-                    {% if counts|length > 0 %}
-                        {{ counts|max }}
-                    {% else %}
-                        0
-                    {% endif %}
+                    {{ max_count }}
                 </div>
                 <p style="margin-top: 10px; opacity: 0.9;">Max employees</p>
             </div>
@@ -126,12 +122,20 @@
                                 <strong>{{ count }}</strong>
                             </td>
                             <td>
-                                {% set percentage = (count / total * 100)|round(1) %}
-                                {{ percentage }}%
-                                <div style="background: #ecf0f1; height: 20px; border-radius: 3px; margin-top: 5px; overflow: hidden;">
-                                    <div style="background: #3498db; height: 100%; width: {{ percentage }}%; transition: width 0.3s ease;">
+                                {% if total > 0 %}
+                                    {% set percentage = (count / total * 100)|round(1) %}
+                                    {{ percentage }}%
+                                    <div style="background: #ecf0f1; height: 20px; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                        <div style="background: #3498db; height: 100%; width: {{ percentage }}%; transition: width 0.3s ease;">
+                                        </div>
                                     </div>
-                                </div>
+                                {% else %}
+                                    0%
+                                    <div style="background: #ecf0f1; height: 20px; border-radius: 3px; margin-top: 5px; overflow: hidden;">
+                                        <div style="background: #3498db; height: 100%; width: 0%; transition: width 0.3s ease;">
+                                        </div>
+                                    </div>
+                                {% endif %}
                             </td>
                             <td>
                                 {% if count > 0 %}
@@ -180,10 +184,10 @@
                     <strong>{{ departments|length }}</strong> departments with a total of 
                     <strong>{{ total }}</strong> employees.
                 </p>
-                {% if departments|length > 0 %}
+                {% if departments|length > 0 and max_count > 0 %}
                     <p style="margin-top: 10px; color: #7f8c8d; font-size: 14px;">
-                        The largest department is <strong>{{ departments[counts.index(max(counts))] }}</strong> with 
-                        <strong>{{ max(counts) }}</strong> employees.
+                        The largest department is <strong>{{ largest_dept }}</strong> with 
+                        <strong>{{ max_count }}</strong> employees.
                     </p>
                 {% endif %}
             </div>

@@ -270,8 +270,14 @@ function handleEmployeeForm(event) {
     // Get phone value and validate
     const phoneValue = form.querySelector('[name="phone"]').value.trim();
     
+    // Check if phone is empty
+    if (!phoneValue) {
+        showAlert('❌ Phone number is required', 'error');
+        return;
+    }
+    
     // Validate phone number: must be digits only
-    if (!phoneValue.isDigits || !/^\d+$/.test(phoneValue)) {
+    if (!/^\d+$/.test(phoneValue)) {
         showAlert('❌ Phone number must contain only digits (0-9). No letters or special characters allowed', 'error');
         return;
     }
