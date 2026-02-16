@@ -267,9 +267,11 @@ function performCheckIn() {
         return;
     }
     
+    const today = new Date().toISOString().split('T')[0];
+    
     const data = {
         employee_id: parseInt(employeeId),
-        in_time: new Date().toLocaleTimeString()
+        attendance_date: today
     };
     
     fetch('/api/attendance/checkin', {
@@ -294,7 +296,10 @@ function performCheckIn() {
                 '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ ' + result.error + '</div>';
         }
     })
-    .catch(error => console.error('Error:', error));
+    .catch(error => {
+        document.getElementById('checkin_message').innerHTML = 
+            '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ Error: ' + error.message + '</div>';
+    });
 }
 
 /**
@@ -308,9 +313,11 @@ function performCheckOut() {
         return;
     }
     
+    const today = new Date().toISOString().split('T')[0];
+    
     const data = {
         employee_id: parseInt(employeeId),
-        out_time: new Date().toLocaleTimeString()
+        attendance_date: today
     };
     
     fetch('/api/attendance/checkout', {
@@ -335,7 +342,10 @@ function performCheckOut() {
                 '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ ' + result.error + '</div>';
         }
     })
-    .catch(error => console.error('Error:', error));
+    .catch(error => {
+        document.getElementById('checkout_message').innerHTML = 
+            '<div style="color: #e74c3c; padding: 10px; background: #fadbd8; border-radius: 5px;">❌ Error: ' + error.message + '</div>';
+    });
 }
 
 /**
